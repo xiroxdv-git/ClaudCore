@@ -2,51 +2,103 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>CloudCore-Web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudCore-web | Dashboard Integral</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card-telemetry { border-radius: 15px; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .icon-box { font-size: 2rem; color: #0d6efd; }
+    </style>
 </head>
+<body>
 
-<body class="bg-dark text-white">
-    <div class="container mt-5">
-        <h1 class="text-center text-success mb-4">Infraestructura CloudCore</h1>
-        <p class="text-center mb-5">Monitoreo de servidores y Componentes de Hardware</p>
-        
-        <table class="table table-success table-striped">
-            <thead>
-                <tr>
-                    <th>Hostname</th>
-                    <th>Dirección IP</th>
-                    <th>Sistema Operativo</th>
-                    <th>Hardware Instalado</th>
-                    <th>Especificación</th>
-                    <th>Capacidad</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in servidores %}
-                <tr>
-                    <td>{{ item.hostname }}</td>
-                    <td>{{ item.direccion_ip }}</td>
-                    <td>{{ item.sistema_operativo }}</td>
-                    <td>{{ item.tipo }}</td>
-                    <td>{{ item.especificacion }}</td>
-                    <td>
-                        {% if item.capacidad_gb %}
-                            {{item.capacidad_gb}} GB
-                        {% else %}
-                            N/A
-                        {% endif %}
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="6" class="text-center text-danger py-4">
-                        No hay datos en la base de datos o el MySQL esta apagado
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div class="container py-5">
+    <h1 class="mb-4 text-primary"><i class="bi bi-cpu"></i> CloudCore <small class="text-muted">Fase 1</small></h1>
+
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card card-telemetry p-3 text-center">
+                <div class="icon-box"><i class="bi bi-speedometer"></i></div>
+                <h5>Uso de CPU</h5>
+                <h2 class="fw-bold">{{ monitoreo.cpu }}%</h2>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ monitoreo.cpu }}%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-telemetry p-3 text-center">
+                <div class="icon-box"><i class="bi bi-memory"></i></div>
+                <h5>Memoria RAM</h5>
+                <h2 class="fw-bold">{{ monitoreo.ram }}%</h2>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ monitoreo.ram }}%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-telemetry p-3 text-center">
+                <div class="icon-box"><i class="bi bi-hdd-network"></i></div>
+                <h5>Almacenamiento</h5>
+                <h2 class="fw-bold">{{ monitoreo.disco }}%</h2>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ monitoreo.disco }}%"></div>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-server"></i> Inventario de Infraestructura</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hostname</th>
+                        <th>IP Address</th>
+                        <th>SO</th>
+                        <th>Componente</th>
+                        <th>Especificación</th>
+                        <th>Capacidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in servidores %}
+                    <tr>
+                        <td class="fw-bold">{{ item.hostname }}</td>
+                        <td><code>{{ item.direccion_ip }}</code></td>
+                        <td>{{ item.sistema_operativo }}</td>
+                        <td>{{ item.tipo }}</td>
+                        <td><small class="text-muted">{{ item.especificacion }}</small></td>
+                        <td>
+                            {% if item.capacidad_gb %}
+                                <span class="badge bg-primary">{{ item.capacidad_gb }} GB</span>
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="bi bi-exclamación-triangle"></i> No hay datos disponibles en CloudCore.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="mt-5 text-center text-muted">
+        <small>CloudCore Dashboard v1.0 | Proyecto Integrador</small>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-<html>
+</html>

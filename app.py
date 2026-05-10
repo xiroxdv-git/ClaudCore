@@ -1,3 +1,4 @@
+import psutil # Librería para la telemetría
 from controls.srv_controller import ServidorController
 from flask import Flask, render_template
 
@@ -11,9 +12,20 @@ controlador = ServidorController()
 def index():
     # 1. El controlador pide los datos al modelo (MySQL)
     datos = controlador.obtener_inventario_completo()
-    
-    # 2. Enviamos esos datos a nuestro archivo HTML
-    return render_template('index.html', servidores=datos)
+
+    # 2. Datos en Tiempo Real (Telemetría de la Clase 4)
+    telemetria = {
+        'cpu': psutil.cpu_percent(interval=1),
+        'ram': psutil.virtual_memory().percent,
+        'disco': psutil.disk_usage('/').percent
+    }
+
+    # 3. Si 'datos' es None o hay error, enviamos una lista vacía
+    # para que el HTML muestre el mensaje "No hay datos"
+    if datos is None:
+        datos = []
+            
+    return render_template('index.html', servidores=datos, monitoreo=telemetria)
 
 if __name__ == "__main__":
     # Arrancamos el servidor en el puerto 5000
