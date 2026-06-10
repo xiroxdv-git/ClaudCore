@@ -39,6 +39,29 @@ class ServidorController:
             return resultados
         return []
     
+    def generar_reporte_csv(self):
+        """Genera una estructura de texto en formato CSV a partir del inventario completo"""
+        datos = self.obtener_inventario_completo()
+        
+        # Definimos las cabeceras de las columnas del archivo EXCEL / CSV
+        csv_lineas = ["Hostname,Direccion IP,Sistema Operativo,Tipo Componente,Especificacion,Capacidad GB"]
+        
+        # Iteramos y limpiamos los nulos para que el archivo no se rompa
+        for srv in datos:
+            hostname = srv['hostname']
+            ip = srv['direccion_ip']
+            so = srv['sistema_operativo']
+            tipo = srv['tipo'] if srv['tipo'] else 'N/A'
+            espec = srv['especificacion'] if srv['especificacion'] else 'N/A'
+            cap = f"{srv['capacidad_gb']} GB" if srv['capacidad_gb'] else 'N/A'
+            
+            # Formateamos la línea separada por comas
+            linea = f"{hostname},{ip},{so},{tipo},{espec},{cap}"
+            csv_lineas.append(linea)
+            
+        # Unimos todas las líneas con saltos de línea estándar (\n)
+        return "\n".join(csv_lineas)
+    
     def registrar_auditoria(self, accion, descripcion):
         """ Método privado para generar bitacora de auditoria """
         sql = "INSERT INTO auditoria (tabla_afectada, accion, descripcion) VALUES (%s, %s, %s)"

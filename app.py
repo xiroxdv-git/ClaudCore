@@ -1,6 +1,7 @@
 import psutil # Librería para la telemetría
 from controls.srv_controller import ServidorController
 from flask import Flask, render_template, request, redirect
+from flask import Response
 
 # Inicializamos el servidor web e indicamos que nuestras vistas están en la carpeta 'views'
 app = Flask(__name__, template_folder='views')
@@ -69,6 +70,20 @@ def guardar_componentes():
     
     controlador.registrar_componente(datos_formulario)
     return redirect('/')
+
+@app.route('/descargar_reporte')
+def descargar_reporte():
+    """Genera y descarga el inventario actual en un archivo CSV"""
+    # 1. Obtenemos el string largo con el formato CSV del controlador
+    contenido_csv = controlador.generar_reporte_csv()
+    
+    # 2. Retornamos la respuesta HTTP configurando el tipo de archivo
+    # y forzamos la descarga asignándole un nombre al archivo adjunto
+    return Response(
+        contenido_csv,
+        mimetype="text/csv",
+        headers={"Content-disposition": "attachment; filename=inventario_cloudcore.csv"}
+    )
 
 if __name__ == "__main__":
     # Arrancamos el servidor en el puerto 5000
