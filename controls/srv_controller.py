@@ -25,6 +25,20 @@ class ServidorController:
             
         return []
     
+    def obtener_solo_servidores(self):
+        """Retorna una lista simple de servidores para los menús desplegables"""
+        conexion = self.db.conectar()
+        if conexion:
+            cursor = conexion.cursor(dictionary=True)
+            # Solo pedimos el ID y el nombre para no sobrecargar la memoria
+            query = "SELECT id_servidor, hostname FROM servidores"
+            cursor.execute(query)
+            resultados = cursor.fetchall()
+            cursor.close()
+            conexion.close()
+            return resultados
+        return []
+    
     def registrar_auditoria(self, accion, descripcion):
         """ Método privado para generar bitacora de auditoria """
         sql = "INSERT INTO auditoria (tabla_afectada, accion, descripcion) VALUES (%s, %s, %s)"
@@ -32,12 +46,23 @@ class ServidorController:
         self.db.ejecutar_query(sql, valores)
         
     def registrar_servidor(self, datos):
-        """ Registra un nuevo servidor en la base de datos """
+        """ Registra un nuevo servidor en la base de datos de manera segura """
         sql_srv = "INSERT INTO servidores (hostname, direccion_ip, sistema_operativo) VALUES (%s, %s, %s)"
         valores_srv = (datos['hostname'], datos['ip'], datos['so'])
-    
+        
+        # Ejecutamos la consulta usando tu manejador de base de datos
         if self.db.ejecutar_query(sql_srv, valores_srv):
-            # Si el servidor se registra correctamente, también registramos la aud
+            # Si se guarda con éxito, disparamos tu bitácora de auditoría
             self.registrar_auditoria('INSERT', f"Alta de servidor {datos['hostname']} ({datos['ip']})")
+            return True
+        return False
+        
+    def registrar_componente(self, datos):
+        """ Registra un nuevo componente enlazado a un servidor """
+        sql_comp = "INSERT INTO componentes (id_servidor, tipo, especificacion, capacidad_gb) VALUES (%s, %s, %s, %s)"
+        valores_comp = (datos['id_servidor'], datos['tipo'], datos['especificacion'], datos['capacidad'])
+    
+        if self.db.ejecutar_query(sql_comp, valores_comp):
+            self.registrar_auditoria('INSERT', f"Alta de componente {datos['tipo']} para Servidor ID: {datos['id_servidor']}")
             return True
         return False

@@ -28,12 +28,15 @@ def index():
     return render_template('index.html', servidores=datos, monitoreo=telemetria)
 
 # Nuevas rutas
-@app.route('/registro')
+#Servidores
+@app.route('/registroservidor')
+
 def vista_registro():
     """ Muestra el formulario de registro de servidores """
-    return render_template('registro.html')
+    return render_template('registroservidor.html')
 
 @app.route('/guardar_servidor', methods=['POST'])
+
 def guardar_servidor():
     """ Recibe el formulario y lo envia al controlador """
     datos_formulario = {
@@ -43,6 +46,28 @@ def guardar_servidor():
     }
     
     controlador.registrar_servidor(datos_formulario)
+    return redirect('/')
+
+#Componentes
+@app.route('/registrocomp')
+def vista_registrocomp():
+    """Muestra el formulario de registro de componentes con los servidores disponibles"""
+    # Buscamos los servidores activos en la BD
+    lista_servidores = controlador.obtener_solo_servidores()
+    
+    # Se los enviamos al HTML mediante la variable 'servidores'
+    return render_template('registrocomp.html', servidores=lista_servidores)
+
+@app.route('/guardar_comp', methods=['POST'])
+def guardar_componentes():
+    datos_formulario = {
+        'id_servidor': request.form['id_servidor'], # <-- Capturamos la FK del formulario
+        'tipo': request.form['tipo'],
+        'especificacion': request.form['especificacion'],
+        'capacidad': request.form['capacidad']
+    }
+    
+    controlador.registrar_componente(datos_formulario)
     return redirect('/')
 
 if __name__ == "__main__":
